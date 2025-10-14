@@ -117,12 +117,20 @@ function ArrayOutput(props) {
   </>
 }
 
-function Row() {
-  const selected = useContext(StateContext);
+function TrSelected(props) {
+const selected = useContext(StateContext);
   const item = useContext(ItemContext);
   const isSelected = selected === item.id;
+
+  return useMemo(() => (
+    <tr className={isSelected ? "danger" : ""}>{props.children}</tr>
+  ), [isSelected, props.children])
+}
+
+function Row() {
+  const item = useContext(ItemContext);
   const dispatch = useContext(DispatchContext);
-  return useMemo(() => <tr className={isSelected ? "danger" : ""}>
+  return useMemo(() => <TrSelected>
     <td className="col-md-1">{item.id}</td>
     <td className="col-md-4">
       <a onClick={() => dispatch({ type: 'SELECT', id: item.id })}>{item.label}</a>
@@ -133,7 +141,7 @@ function Row() {
       </a>
     </td>
     <td className="col-md-6" />
-  </tr>, [isSelected, item, dispatch]);
+  </TrSelected>, [item, dispatch]);
 }
 
 
