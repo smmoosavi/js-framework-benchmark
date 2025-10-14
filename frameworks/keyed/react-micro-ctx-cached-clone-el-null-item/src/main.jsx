@@ -60,9 +60,11 @@ const listReducer = (state, action) => {
       }
       return { data: newdata, selected };
     case 'REMOVE': {
-      const idx = data.findIndex((d) => d.id === action.id);
+      const idx = data.findIndex((d) => d?.id === action.id);
+      const newData = [...data];
+      newData[idx] = null;
 
-      return { data: [...data.slice(0, idx), ...data.slice(idx + 1)], selected };
+      return { data: newData, selected };
     }
     case 'SELECT':
       return { data, selected: action.id };
@@ -114,7 +116,7 @@ function ArrayOutput(props) {
   const getItemProvider = useCachedItemProvider(props.children);
 
   return <>
-    {data.map(item => getItemProvider(item))}
+    {data.map(item => item && getItemProvider(item))}
   </>
 }
 
