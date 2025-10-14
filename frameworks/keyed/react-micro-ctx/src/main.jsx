@@ -1,4 +1,4 @@
-import { memo, useReducer } from 'react';
+import { createContext, memo, useContext, useMemo, useReducer } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const random = (max) => Math.round(Math.random() * 1000) % max;
@@ -71,8 +71,47 @@ const listReducer = (state, action) => {
   }
 };
 
-const Row = memo(({ selected, item, dispatch }) => (
-  <tr className={selected ? "danger" : ""}>
+const DataContext = createContext();
+const ItemContext = createContext();
+const StateContext = createContext();
+const DispatchContext = createContext();
+const IsSelectedContext = createContext();
+
+function DataProvider(props) {
+  const [{ data, selected }, dispatch] = useReducer(listReducer, initialState);
+  return <DataContext.Provider value={data}>
+    <DispatchContext.Provider value={dispatch}>
+      <StateContext.Provider value={selected}>
+        {props.children}
+      </StateContext.Provider>
+    </DispatchContext.Provider>
+  </DataContext.Provider>
+}
+
+function ArrayOutput(props) {
+  const data = useContext(DataContext);
+
+  return <>
+    {data.map(item => <ItemContext.Provider value={item} key={item.id}>
+      {props.children}
+    </ItemContext.Provider>)}
+  </>
+}
+
+function IsSelectedProvider(props) {
+  const selected = useContext(StateContext);
+  const item = useContext(ItemContext);
+  const isSelected = selected === item.id;
+  return useMemo(() => <IsSelectedContext.Provider value={isSelected}>
+    {props.children}
+  </IsSelectedContext.Provider>, [isSelected, props.children]);
+}
+
+function Row() {
+  const selected = useContext(IsSelectedContext);
+  const item = useContext(ItemContext);
+  const dispatch = useContext(DispatchContext);
+  return useMemo(() => <tr className={selected ? "danger" : ""}>
     <td className="col-md-1">{item.id}</td>
     <td className="col-md-4">
       <a onClick={() => dispatch({ type: 'SELECT', id: item.id })}>{item.label}</a>
@@ -83,8 +122,9 @@ const Row = memo(({ selected, item, dispatch }) => (
       </a>
     </td>
     <td className="col-md-6" />
-  </tr>
-), (prevProps, nextProps) => prevProps.selected === nextProps.selected && prevProps.item === nextProps.item)
+  </tr>, [selected, item, dispatch]);
+}
+
 
 const Button = ({ id, cb, title }) => (
   <div className="col-sm-6 smallpad">
@@ -92,11 +132,13 @@ const Button = ({ id, cb, title }) => (
   </div>
 );
 
-const Jumbotron = memo(({ dispatch }) => (
-  <div className="jumbotron">
+
+function Jumbotron() {
+  const dispatch = useContext(DispatchContext);
+  return <div className="jumbotron">
     <div className="row">
       <div className="col-md-6">
-        <h1>React Hooks keyed</h1>
+        <h1>React Micro Context</h1>
       </div>
       <div className="col-md-6">
         <div className="row">
@@ -110,22 +152,24 @@ const Jumbotron = memo(({ dispatch }) => (
       </div>
     </div>
   </div>
-), () => true);
+}
 
-const Main = () => {
-  const [{ data, selected }, dispatch] = useReducer(listReducer, initialState);
-
-  return (<div className="container">
-    <Jumbotron dispatch={dispatch} />
-    <table className="table table-hover table-striped test-data">
-      <tbody>
-        {data.map(item => (
-          <Row key={item.id} item={item} selected={selected === item.id} dispatch={dispatch} />
-        ))}
-      </tbody>
-    </table>
-    <span className="preloadicon glyphicon glyphicon-remove" aria-hidden="true" />
-  </div>);
+function Main() {
+  return <div className="container">
+    <DataProvider>
+      <Jumbotron />
+      <table className="table table-hover table-striped test-data">
+        <tbody>
+          <ArrayOutput>
+            <IsSelectedProvider>
+              <Row />
+            </IsSelectedProvider>
+          </ArrayOutput>
+        </tbody>
+      </table>
+      <span className="preloadicon glyphicon glyphicon-remove" aria-hidden="true" />
+    </DataProvider>
+  </div>
 }
 
 createRoot(document.getElementById("main")).render(<Main />);
