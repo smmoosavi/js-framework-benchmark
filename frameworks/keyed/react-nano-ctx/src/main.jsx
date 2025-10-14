@@ -107,22 +107,29 @@ function IsSelectedProvider(props) {
   </IsSelectedContext.Provider>, [isSelected, props.children]);
 }
 
-function Row() {
+
+function Tr(props) {
   const selected = useContext(IsSelectedContext);
+  return useMemo(() => <tr className={selected ? "danger" : ""}>{props.children}</tr>, [selected, props.children]);
+}
+
+function ItemId() {
+  const item = useContext(ItemContext);
+  return useMemo(() => <td className="col-md-1">{item.id}</td>, [item]);
+}
+
+function Select() {
   const item = useContext(ItemContext);
   const dispatch = useContext(DispatchContext);
-  return useMemo(() => <tr className={selected ? "danger" : ""}>
-    <td className="col-md-1">{item.id}</td>
-    <td className="col-md-4">
-      <a onClick={() => dispatch({ type: 'SELECT', id: item.id })}>{item.label}</a>
-    </td>
-    <td className="col-md-1">
-      <a onClick={() => dispatch({ type: 'REMOVE', id: item.id })}>
-        <span className="glyphicon glyphicon-remove" aria-hidden="true" />
-      </a>
-    </td>
-    <td className="col-md-6" />
-  </tr>, [selected, item, dispatch]);
+  return useMemo(() => <a onClick={() => dispatch({ type: 'SELECT', id: item.id })}>{item.label}</a>, [item, dispatch]);
+}
+
+function Remove() {
+  const item = useContext(ItemContext);
+  const dispatch = useContext(DispatchContext);
+  return useMemo(() => <a onClick={() => dispatch({ type: 'REMOVE', id: item.id })}>
+    <span className="glyphicon glyphicon-remove" aria-hidden="true" />
+  </a>, [item, dispatch]);
 }
 
 
@@ -162,7 +169,16 @@ function Main() {
         <tbody>
           <ArrayOutput>
             <IsSelectedProvider>
-              <Row />
+              <Tr>
+                <ItemId />
+                <td className="col-md-4">
+                  <Select />
+                </td>
+                <td className="col-md-1">
+                  <Remove />
+                </td>
+                <td className="col-md-6" />
+              </Tr>
             </IsSelectedProvider>
           </ArrayOutput>
         </tbody>
