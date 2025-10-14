@@ -72,18 +72,18 @@ const listReducer = (state, action) => {
 };
 
 const Row = memo(({ selected, item, dispatch }) => (
-    <tr className={selected ? "danger" : ""}>
-      <td className="col-md-1">{item.id}</td>
-      <td className="col-md-4">
-        <a onClick={() => dispatch({ type: 'SELECT', id: item.id })}>{item.label}</a>
-      </td>
-      <td className="col-md-1">
-        <a onClick={() => dispatch({ type: 'REMOVE', id: item.id })}>
-          <span className="glyphicon glyphicon-remove" aria-hidden="true" />
-        </a>
-      </td>
-      <td className="col-md-6" />
-    </tr>
+  <tr className={selected ? "danger" : ""}>
+    <td className="col-md-1">{item.id}</td>
+    <td className="col-md-4">
+      <a onClick={() => dispatch({ type: 'SELECT', id: item.id })}>{item.label}</a>
+    </td>
+    <td className="col-md-1">
+      <a onClick={() => dispatch({ type: 'REMOVE', id: item.id })}>
+        <span className="glyphicon glyphicon-remove" aria-hidden="true" />
+      </a>
+    </td>
+    <td className="col-md-6" />
+  </tr>
 ), (prevProps, nextProps) => prevProps.selected === nextProps.selected && prevProps.item === nextProps.item)
 
 const Button = ({ id, cb, title }) => (
@@ -93,23 +93,23 @@ const Button = ({ id, cb, title }) => (
 );
 
 const Jumbotron = memo(({ dispatch }) => (
-    <div className="jumbotron">
-      <div className="row">
-        <div className="col-md-6">
-          <h1>React Hooks keyed</h1>
-        </div>
-        <div className="col-md-6">
-          <div className="row">
-            <Button id="run" title="Create 1,000 rows" cb={() => dispatch({ type: 'RUN' })} />
-            <Button id="runlots" title="Create 10,000 rows" cb={() => dispatch({ type: 'RUN_LOTS' })} />
-            <Button id="add" title="Append 1,000 rows" cb={() => dispatch({ type: 'ADD' })} />
-            <Button id="update" title="Update every 10th row" cb={() => dispatch({ type: 'UPDATE' })} />
-            <Button id="clear" title="Clear" cb={() => dispatch({ type: 'CLEAR' })} />
-            <Button id="swaprows" title="Swap Rows" cb={() => dispatch({ type: 'SWAP_ROWS' })} />
-          </div>
+  <div className="jumbotron">
+    <div className="row">
+      <div className="col-md-6">
+        <h1>React Hooks keyed</h1>
+      </div>
+      <div className="col-md-6">
+        <div className="row">
+          <Button id="run" title="Create 1,000 rows" cb={() => dispatch({ type: 'RUN' })} />
+          <Button id="runlots" title="Create 10,000 rows" cb={() => dispatch({ type: 'RUN_LOTS' })} />
+          <Button id="add" title="Append 1,000 rows" cb={() => dispatch({ type: 'ADD' })} />
+          <Button id="update" title="Update every 10th row" cb={() => dispatch({ type: 'UPDATE' })} />
+          <Button id="clear" title="Clear" cb={() => dispatch({ type: 'CLEAR' })} />
+          <Button id="swaprows" title="Swap Rows" cb={() => dispatch({ type: 'SWAP_ROWS' })} />
         </div>
       </div>
     </div>
+  </div>
 ), () => true);
 
 const Main = () => {
@@ -128,4 +128,4 @@ const Main = () => {
   </div>);
 }
 
-createRoot(document.getElementById("main")).render(<Main/>);
+createRoot(document.getElementById("main")).render(<Main />);
