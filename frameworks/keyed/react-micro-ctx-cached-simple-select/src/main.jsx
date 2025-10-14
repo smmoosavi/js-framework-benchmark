@@ -75,7 +75,6 @@ const DataContext = createContext();
 const ItemContext = createContext();
 const StateContext = createContext();
 const DispatchContext = createContext();
-const IsSelectedContext = createContext();
 
 function DataProvider(props) {
   const [{ data, selected }, dispatch] = useReducer(listReducer, initialState);
@@ -118,20 +117,12 @@ function ArrayOutput(props) {
   </>
 }
 
-function IsSelectedProvider(props) {
+function Row() {
   const selected = useContext(StateContext);
   const item = useContext(ItemContext);
   const isSelected = selected === item.id;
-  return useMemo(() => <IsSelectedContext.Provider value={isSelected}>
-    {props.children}
-  </IsSelectedContext.Provider>, [isSelected, props.children]);
-}
-
-function Row() {
-  const selected = useContext(IsSelectedContext);
-  const item = useContext(ItemContext);
   const dispatch = useContext(DispatchContext);
-  return useMemo(() => <tr className={selected ? "danger" : ""}>
+  return useMemo(() => <tr className={isSelected ? "danger" : ""}>
     <td className="col-md-1">{item.id}</td>
     <td className="col-md-4">
       <a onClick={() => dispatch({ type: 'SELECT', id: item.id })}>{item.label}</a>
@@ -142,7 +133,7 @@ function Row() {
       </a>
     </td>
     <td className="col-md-6" />
-  </tr>, [selected, item, dispatch]);
+  </tr>, [isSelected, item, dispatch]);
 }
 
 
@@ -181,9 +172,7 @@ function Main() {
       <table className="table table-hover table-striped test-data">
         <tbody>
           <ArrayOutput>
-            <IsSelectedProvider>
-              <Row />
-            </IsSelectedProvider>
+            <Row />
           </ArrayOutput>
         </tbody>
       </table>
