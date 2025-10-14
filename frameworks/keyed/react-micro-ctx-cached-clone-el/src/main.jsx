@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useMemo, useReducer, useRef } from 'react';
+import { cloneElement, createContext, memo, useContext, useMemo, useReducer, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const random = (max) => Math.round(Math.random() * 1000) % max;
@@ -88,6 +88,8 @@ function DataProvider(props) {
   </DataContext.Provider>
 }
 
+const baseItemProvider = <ItemContext.Provider />
+
 function useCachedItemProvider(children) {
   const lastChildren = useRef();
   const cache = useRef(new WeakMap());
@@ -99,9 +101,7 @@ function useCachedItemProvider(children) {
 
   return function getCached(item) {
     if (!cache.current.has(item)) {
-      const provider = <ItemContext.Provider value={item}>
-        {children}
-      </ItemContext.Provider>;
+      const provider = cloneElement(baseItemProvider, { value: item }, children);
       cache.current.set(item, provider);
       return provider;
     }
