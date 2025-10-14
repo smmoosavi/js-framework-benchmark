@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useMemo, useReducer } from 'react';
+import { createContext, memo, useContext, useMemo, useReducer, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 
 const random = (max) => Math.round(Math.random() * 1000) % max;
@@ -88,13 +88,33 @@ function DataProvider(props) {
   </DataContext.Provider>
 }
 
+function useCachedItemProvider(children) {
+  const lastChildren = useRef();
+  const cache = useRef(new WeakMap());
+
+  if (lastChildren.current !== children) {
+    lastChildren.current = children;
+    cache.current = new WeakMap();
+  }
+
+  return function getCached(item) {
+    if (!cache.current.has(item)) {
+      const provider = <ItemContext.Provider value={item}>
+        {children}
+      </ItemContext.Provider>;
+      cache.current.set(item, provider);
+      return provider;
+    }
+    return cache.current.get(item);
+  }
+}
+
 function ArrayOutput(props) {
   const data = useContext(DataContext);
+  const getItemProvider = useCachedItemProvider(props.children);
 
   return <>
-    {data.map(item => <ItemContext.Provider value={item} key={item.id}>
-      {props.children}
-    </ItemContext.Provider>)}
+    {data.map(item => getItemProvider(item))}
   </>
 }
 
