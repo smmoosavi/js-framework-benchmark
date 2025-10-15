@@ -1,3 +1,4 @@
+import { useSelector, useWire, useWireValue } from '@forminator/react-wire';
 import { createContext, memo, useContext, useMemo, useReducer, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 
@@ -27,17 +28,21 @@ const buildData = (count) => {
 
 const initialState = { data: [], selected: 0 };
 
-const listReducer = (state, action) => {
-  const { data, selected } = state;
-
+const listReducer = (data$, selected$, action) => {
   switch (action.type) {
     case 'RUN':
-      return { data: buildData(1000), selected: 0 };
+      data$.setValue(buildData(1000));
+      selected$.setValue(0);
+      return
     case 'RUN_LOTS':
-      return { data: buildData(10000), selected: 0 };
+      data$.setValue(buildData(10000));
+      selected$.setValue(0);
+      return
     case 'ADD':
-      return { data: data.concat(buildData(1000)), selected };
+      data$.setValue(data$.getValue().concat(buildData(1000)));
+      return
     case 'UPDATE': {
+      const data = data$.getValue();
       const newData = data.slice(0);
 
       for (let i = 0; i < newData.length; i += 10) {
@@ -46,11 +51,15 @@ const listReducer = (state, action) => {
         newData[i] = { id: r.id, label: r.label + " !!!" };
       }
 
-      return { data: newData, selected };
+      data$.setValue(newData);
+      return;
     }
     case 'CLEAR':
-      return { data: [], selected: 0 };
+      data$.setValue([]);
+      selected$.setValue(0);
+      return;
     case 'SWAP_ROWS':
+      const data = data$.getValue();
       const newdata = [...data];
       if (data.length > 998) {
         const d1 = newdata[1];
@@ -58,18 +67,25 @@ const listReducer = (state, action) => {
         newdata[1] = d998;
         newdata[998] = d1;
       }
-      return { data: newdata, selected };
+      data$.setValue(newdata);
+      return;
     case 'REMOVE': {
+      const data = data$.getValue();
       const idx = data.findIndex((d) => d.id === action.id);
-
-      return { data: [...data.slice(0, idx), ...data.slice(idx + 1)], selected };
+      data$.setValue([...data.slice(0, idx), ...data.slice(idx + 1)]);
+      return;
     }
     case 'SELECT':
-      return { data, selected: action.id };
+      selected$.setValue(action.id);
+      return
     default:
-      return state;
+      return;
   }
 };
+
+function useDispatcher(data$, selected$) {
+  return (action) => listReducer(data$, selected$, action)
+}
 
 const DataContext = createContext();
 const ItemContext = createContext();
@@ -77,10 +93,12 @@ const StateContext = createContext();
 const DispatchContext = createContext();
 
 function DataProvider(props) {
-  const [{ data, selected }, dispatch] = useReducer(listReducer, initialState);
-  return <DataContext.Provider value={data}>
+  const selected$ = useWire(null, 0)
+  const data$ = useWire(null, [])
+  const dispatch = useDispatcher(data$, selected$);
+  return <DataContext.Provider value={data$}>
     <DispatchContext.Provider value={dispatch}>
-      <StateContext.Provider value={selected}>
+      <StateContext.Provider value={selected$}>
         {props.children}
       </StateContext.Provider>
     </DispatchContext.Provider>
@@ -109,7 +127,8 @@ function useCachedItemProvider(children) {
 }
 
 function ArrayOutput(props) {
-  const data = useContext(DataContext);
+  const data$ = useContext(DataContext);
+  const data = useWireValue(data$);
   const getItemProvider = useCachedItemProvider(props.children);
 
   return <>
@@ -118,11 +137,17 @@ function ArrayOutput(props) {
 }
 
 function Row() {
-  const selected = useContext(StateContext);
   const item = useContext(ItemContext);
-  const isSelected = selected === item.id;
+  const selected$ = useContext(StateContext);
+  const isSelected$ = useSelector({
+    get({ get }) {
+      const selected = get(selected$);
+      return selected === item.id;
+    }
+  })
+  const isSelected = useWireValue(isSelected$);
   const dispatch = useContext(DispatchContext);
-  return useMemo(() => <tr className={isSelected ? "danger" : ""}>
+  return <tr className={isSelected ? "danger" : ""}>
     <td className="col-md-1">{item.id}</td>
     <td className="col-md-4">
       <a onClick={() => dispatch({ type: 'SELECT', id: item.id })}>{item.label}</a>
@@ -133,7 +158,7 @@ function Row() {
       </a>
     </td>
     <td className="col-md-6" />
-  </tr>, [isSelected, item, dispatch]);
+  </tr>;
 }
 
 
