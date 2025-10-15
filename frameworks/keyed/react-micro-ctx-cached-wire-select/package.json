@@ -32,6 +32,7 @@
     "webpack-cli": "5.1.4"
   },
   "dependencies": {
+    "@forminator/react-wire": "^0.7.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   }
