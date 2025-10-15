@@ -99,7 +99,7 @@ function useCachedItemProvider(children) {
 
   return function getCached(item) {
     if (!cache.current.has(item)) {
-      const provider = <ItemContext.Provider value={item}>
+      const provider = <ItemContext.Provider value={item} key={item.id}>
         {children}
       </ItemContext.Provider>;
       cache.current.set(item, provider);

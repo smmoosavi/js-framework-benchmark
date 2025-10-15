@@ -101,7 +101,7 @@ function useCachedItemProvider(children) {
 
   return function getCached(item) {
     if (!cache.current.has(item)) {
-      const provider = cloneElement(baseItemProvider, { value: item }, children);
+      const provider = cloneElement(baseItemProvider, { value: item, key: item.id }, children);
       cache.current.set(item, provider);
       return provider;
     }
